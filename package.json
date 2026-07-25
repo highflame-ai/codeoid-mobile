@@ -21,6 +21,8 @@
     "@codeoid/core": "^0.1.0",
     "@codeoid/protocol": "^0.1.0",
     "@react-native-community/netinfo": "12.0.1",
+    "@shopify/flash-list": "^2.0.2",
+    "diff": "^9.0.0",
     "expo": "~57.0.4",
     "expo-constants": "~57.0.3",
     "expo-linking": "~57.0.2",
@@ -30,8 +32,10 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.0",
+    "react-native-marked": "^8.1.1",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "4.25.2",
+    "react-native-svg": "^15.15.4",
     "react-native-web": "~0.21.0"
   },
   "devDependencies": {
