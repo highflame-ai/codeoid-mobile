@@ -19,6 +19,8 @@ import { CodeoidClient, MessageStore, ResumeCursors } from "@codeoid/core";
 import { CAPABILITIES } from "@codeoid/protocol";
 
 import { exchangeApiKey } from "./auth";
+import { registerForPush } from "./push";
+import { PUSH_CAPABILITY } from "./push-protocol";
 
 export const CLIENT_NAME = "codeoid-mobile/0.0.1";
 
@@ -78,6 +80,9 @@ export async function openConnection(opts: {
       CAPABILITIES.CHUNKED_REPLAY,
       CAPABILITIES.SEQ_RESUME,
       CAPABILITIES.SEND_IDEMPOTENCY,
+      // Push notifications. Literal (not CAPABILITIES.PUSH) until the daemon's
+      // push backbone ships in a published @codeoid/protocol release.
+      PUSH_CAPABILITY,
     ],
     clientName: CLIENT_NAME,
   });
@@ -102,11 +107,14 @@ export async function openConnection(opts: {
   current = { daemonUrl: opts.daemonUrl, client, store, cursors };
 
   try {
-    await withTimeout(
+    const authOk = await withTimeout(
       client.connect(),
       opts.connectTimeoutMs ?? 30_000,
       "daemon WebSocket connect timed out",
     );
+    // Register this device for push once we know the daemon supports it.
+    // Fire-and-forget — a push-registration failure must never fail connect.
+    void registerForPush(current, authOk.capabilities);
   } catch (err) {
     closeConnection();
     throw err;

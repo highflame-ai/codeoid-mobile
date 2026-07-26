@@ -1,5 +1,5 @@
 import { Redirect, router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -15,6 +15,7 @@ import { PROTOCOL_VERSION, type SessionInfo } from "@codeoid/protocol";
 import { clearCredentials } from "@/lib/auth";
 import { closeConnection, getConnection } from "@/lib/connection";
 import { useConnectionStatus, useSessions } from "@/lib/hooks";
+import { consumePendingSession, unregisterForPush } from "@/lib/push";
 import { palette, statusColor } from "@/lib/theme";
 
 // Fleet view (design doc §8): the session list. Attach-on-select opens the
@@ -43,7 +44,16 @@ function SessionList({ conn }: { conn: NonNullable<ReturnType<typeof getConnecti
     status.auth.protocolVersion !== undefined &&
     status.auth.protocolVersion !== PROTOCOL_VERSION;
 
+  // A push tapped before the app was connected (cold launch) stashed its
+  // session id; now that the fleet view is up (connected), open that session.
+  useEffect(() => {
+    if (status.kind !== "connected") return;
+    const pending = consumePendingSession();
+    if (pending) router.navigate({ pathname: "/session/[id]", params: { id: pending } });
+  }, [status.kind]);
+
   const signOut = async () => {
+    await unregisterForPush(getConnection());
     closeConnection();
     await clearCredentials();
     router.replace("/");
