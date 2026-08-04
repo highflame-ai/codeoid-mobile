@@ -16,6 +16,12 @@ import type { ClientMessage } from "@codeoid/protocol";
  *  only when a push transport is configured. Matches `CAPABILITIES.PUSH`. */
 export const PUSH_CAPABILITY = "push";
 
+/** Advertised by the daemon when it delivers via NATIVE APNs/FCM tokens
+ *  (transport `native` or `relay`) rather than Expo — the client then registers
+ *  its `getDevicePushTokenAsync` token instead of the Expo token. Matches
+ *  `CAPABILITIES.PUSH_NATIVE`. */
+export const PUSH_NATIVE_CAPABILITY = "push.native";
+
 export type PushPlatform = "ios" | "android";
 
 export interface PushRegisterMsg {
