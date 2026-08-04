@@ -77,6 +77,8 @@ export async function registerForPush(
     if (wantsNative) {
       // Raw APNs (iOS) / FCM (Android) device token — the self-hosted daemon or
       // relay sends via APNs/FCM directly. No EAS projectId needed.
+      // `DevicePushToken.data` is typed `any` (the ImplicitlySupportedDevicePushToken
+      // union arm), not `string`, so coerce to guarantee a string at runtime.
       const device = await Notifications.getDevicePushTokenAsync();
       token = typeof device.data === "string" ? device.data : String(device.data);
     } else {
